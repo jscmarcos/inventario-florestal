@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coleta de Dados Florestais</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- manifest do app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1976d2" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background-color: #f5f5f5;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .header-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px;
+      border: 2px solid #1976d2;
+      border-radius: 6px;
+      background: #eef5ff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    input {
+      width: 100%;
+      padding: 6px 8px;
+      box-sizing: border-box;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-right: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background-color: #1976d2;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background-color: #e0e0e0;
+      color: #333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #eeeeee;
+    }
+
+    .small {
+      font-size: 0.75rem;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Coleta de Dados Florestais</h1>
+
+    <!-- CABECALHO DO INVENTARIO -->
+    <h3>Informacoes gerais do inventario</h3>
+    <div class="header-grid">
+      <div>
+        <label>Contratante</label>
+        <input type="text" id="contratante" placeholder="Nome do contratante" />
+      </div>
+
+      <div>
+        <label>Fazenda</label>
+        <input type="text" id="fazenda" placeholder="Nome da fazenda" />
+      </div>
+
+      <div>
+        <label>Area inventariada (ha)</label>
+        <input type="number" step="0.01" id="areaInventariada" placeholder="Ex.: 12.50" />
+      </div>
+
+      <div>
+        <label>Area da parcela (m2 ou ha)</label>
+        <input type="number" step="0.01" id="areaParcela" placeholder="Ex.: 400" />
+      </div>
+
+      <div>
+        <label>Data do inventario</label>
+        <input type="date" id="dataInventario" />
+      </div>
+    </div>
+
+    <p class="small">
+      Numero arvore e fuste sao gerados automaticamente.
+      Para fustes adicionais da mesma arvore, marque a opcao: o app copia nome e coordenadas.
+    </p>
+
+    <!-- CAMPOS DE COLETA DE ARVORE -->
+    <div class="grid">
+
+      <div>
+        <label for="talhao">Talhao / Parcela</label>
+        <input type="text" id="talhao" placeholder="Ex.: T1, Parcela 05" />
+      </div>
+
+      <div>
+        <label for="nomeComum">Nome comum</label>
+        <input type="text" id="nomeComum" placeholder="Ex.: Eucalipto, Ipe amarelo..." />
+      </div>
+
+      <div>
+        <label for="cap">CAP (cm)</label>
+        <input type="number" step="0.1" id="cap" placeholder="Circunferencia do tronco" />
+      </div>
+
+      <div>
+        <label for="altura">Altura (m)</label>
+        <input type="number" step="0.1" id="altura" placeholder="Ex.: 8.3" />
+      </div>
+
+      <div>
+        <label for="latitude">Latitude (GPS)</label>
+        <input type="text" id="latitude" placeholder="Automatica" disabled />
+      </div>
+
+      <div>
+        <label for="longitude">Longitude (GPS)</label>
+        <input type="text" id="longitude" placeholder="Automatica" disabled />
+      </div>
+
+      <div>
+        <label for="observacoes">Observacoes</label>
+        <input type="text" id="observacoes" placeholder="Doenca, bifurcacao, dano..." />
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="mesmaArvore" onchange="aoAlterarMesmaArvore()" />
+      <label for="mesmaArvore">
+        Mesma arvore do registro anterior (incrementar fuste, copiar nome e coordenadas)
+      </label>
+    </div>
+
+    <button class="btn-primary" onclick="adicionarRegistro()">Adicionar arvore / fuste</button>
+    <button class="btn-secondary" onclick="limparRegistros()">Limpar tudo</button>
+    <button class="btn-secondary" onclick="exportarCSV()">Exportar CSV</button>
+
+    <p class="small" id="contadorRegistros">0 registros.</p>
+
+    <!-- TABELA -->
+    <table id="tabelaRegistros">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Talhao</th>
+          <th>N. Arvore</th>
+          <th>Fuste</th>
+          <th>Nome comum</th>
+          <th>CAP (cm)</th>
+          <th>Altura (m)</th>
+          <th>Latitude</th>
+          <th>Longitude</th>
+          <th>Observacoes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+let registros = [];
+
+function aoAlterarMesmaArvore() {
+  const mesma = document.getElementById("mesmaArvore").checked;
+  const nome = document.getElementById("nomeComum");
+
+  if (mesma) {
+    nome.disabled = true;
+    nome.placeholder = "Nome da arvore anterior";
+    nome.value = "";
+  } else {
+    nome.disabled = false;
+    nome.placeholder = "Ex.: Eucalipto, Ipe amarelo...";
+  }
+}
+
+function calcularNumeroArvoreEFuste() {
+  const mesma = document.getElementById("mesmaArvore").checked;
+
+  if (registros.length === 0)
+    return { num: 1, fuste: 1 };
+
+  const ult = registros[registros.length - 1];
+
+  if (mesma)
+    return { num: ult.numArvore, fuste: ult.fuste + 1 };
+  else
+    return { num: ult.numArvore + 1, fuste: 1 };
+}
+
+function adicionarRegistro() {
+
+  const talhao = document.getElementById("talhao").value;
+  const nomeComum = document.getElementById("nomeComum").value;
+  const cap = document.getElementById("cap").value;
+  const altura = document.getElementById("altura").value;
+  const observacoes = document.getElementById("observacoes").value;
+  const mesma = document.getElementById("mesmaArvore").checked;
+
+  if (!cap || !altura) {
+    alert("Preencha CAP e Altura.");
+    return;
+  }
+
+  if (mesma && registros.length === 0) {
+    alert("Nao existe arvore anterior.");
+    return;
+  }
+
+  const ehFuste = mesma && registros.length > 0;
+
+  if (!ehFuste && !nomeComum) {
+    alert("Digite o nome comum da arvore.");
+    return;
+  }
+
+  if (ehFuste) {
+    const ult = registros[registros.length - 1];
+
+    if (talhao && talhao !== ult.talhao) {
+      alert("Talhao diferente do registro anterior.");
+      return;
+    }
+
+    const nums = calcularNumeroArvoreEFuste();
+
+    const novo = {
+      talhao: ult.talhao,
+      numArvore: nums.num,
+      fuste: nums.fuste,
+      nomeComum: ult.nomeComum,
+      cap: Number(cap),
+      altura: Number(altura),
+      latitude: ult.latitude,
+      longitude: ult.longitude,
+      observacoes: observacoes
+    };
+
+    document.getElementById("latitude").value = ult.latitude;
+    document.getElementById("longitude").value = ult.longitude;
+
+    registros.push(novo);
+    atualizarTabela();
+    limparInputs();
+    return;
+  }
+
+  // NOVA ARVORE -> precisa GPS
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude.toFixed(7);
+      const lon = pos.coords.longitude.toFixed(7);
+
+      document.getElementById("latitude").value = lat;
+      document.getElementById("longitude").value = lon;
+
+      const nums = calcularNumeroArvoreEFuste();
+
+      const novo = {
+        talhao: talhao,
+        numArvore: nums.num,
+        fuste: nums.fuste,
+        nomeComum: nomeComum,
+        cap: Number(cap),
+        altura: Number(altura),
+        latitude: lat,
+        longitude: lon,
+        observacoes: observacoes
+      };
+
+      registros.push(novo);
+      atualizarTabela();
+      limparInputs();
+    },
+    err => alert("Erro no GPS: " + err.message),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+function atualizarTabela() {
+  const tbody = document.querySelector("#tabelaRegistros tbody");
+  tbody.innerHTML = "";
+
+  registros.forEach((r, i) => {
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${r.talhao}</td>
+      <td>${r.numArvore}</td>
+      <td>${r.fuste}</td>
+      <td>${r.nomeComum}</td>
+      <td>${r.cap.toString().replace(".", ",")}</td>
+      <td>${r.altura.toString().replace(".", ",")}</td>
+      <td>${r.latitude}</td>
+      <td>${r.longitude}</td>
+      <td>${r.observacoes}</td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("contadorRegistros").innerText =
+    registros.length + " registros.";
+}
+
+function limparInputs() {
+  const mesma = document.getElementById("mesmaArvore").checked;
+
+  if (!mesma) document.getElementById("nomeComum").value = "";
+
+  document.getElementById("cap").value = "";
+  document.getElementById("altura").value = "";
+  document.getElementById("latitude").value = "";
+  document.getElementById("longitude").value = "";
+  document.getElementById("observacoes").value = "";
+
+  if (!mesma) document.getElementById("nomeComum").focus();
+  else document.getElementById("cap").focus();
+}
+
+function limparRegistros() {
+  if (!confirm("Apagar tudo?")) return;
+  registros = [];
+  atualizarTabela();
+}
+
+function exportarCSV() {
+
+  if (registros.length === 0) {
+    alert("Nao ha registros.");
+    return;
+  }
+
+  // Cabecalho geral
+  const contratante = document.getElementById("contratante").value;
+  const fazenda = document.getElementById("fazenda").value;
+  const areaInv = document.getElementById("areaInventariada").value;
+  const areaParc = document.getElementById("areaParcela").value;
+  const dataInv = document.getElementById("dataInventario").value;
+
+  const meta = [
+    `Contratante;${contratante}`,
+    `Fazenda;${fazenda}`,
+    `Area_inventariada_ha;${areaInv}`,
+    `Area_parcela;${areaParc}`,
+    `Data_inventario;${dataInv}`,
+    ``,
+  ].join("\n");
+
+  const cab = [
+    "indice",
+    "talhao",
+    "num_arvore",
+    "fuste",
+    "nome_comum",
+    "cap_cm",
+    "altura_m",
+    "latitude",
+    "longitude",
+    "observacoes"
+  ].join(";");
+
+  const linhas = registros.map((r, i) =>
+    [
+      i + 1,
+      r.talhao,
+      r.numArvore,
+      r.fuste,
+      r.nomeComum,
+      r.cap.toString().replace(".", ","),
+      r.altura.toString().replace(".", ","),
+      r.latitude,
+      r.longitude,
+      r.observacoes
+    ].join(";")
+  );
+
+  const conteudo = meta + cab + "\n" + linhas.join("\n");
+
+  const blob = new Blob([conteudo], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "inventario_florestal.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+</script>
+
+<!-- REGISTRO DO SERVICE WORKER -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('service-worker.js')
+        .catch(function (err) {
+          console.log('Service worker nao registrado:', err);
+        });
+    });
+  }
+</script>
+
+</body>
+</html>
